@@ -9,7 +9,7 @@ stages:
 
 variables:
   PROJECT_DIR: .
-  IMAGE_NAME: springboot-app:latest
+  IMAGE_NAME: liara:latest
 
 # Job 1 : Build Maven
 build_maven:
