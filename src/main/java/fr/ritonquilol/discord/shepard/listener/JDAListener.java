@@ -7,6 +7,7 @@ import dev.arbjerg.lavalink.protocol.v4.Karaoke;
 import fr.ritonquilol.discord.shepard.manager.GuildMusicManager;
 import fr.ritonquilol.discord.shepard.service.AudioLoader;
 import fr.ritonquilol.discord.shepard.service.MyUserData;
+import fr.ritonquilol.discord.shepard.util.FormatUtils;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.GuildVoiceState;
 import net.dv8tion.jda.api.entities.Member;
@@ -87,6 +88,23 @@ public class JDAListener extends ListenerAdapter {
         }
 
         switch (event.getFullCommandName()) {
+            case "zambla": {
+                String sousLeManteau = "https://www.youtube.com/watch?v=iZP5jP1r_vw";
+
+                // Vérifier si on est déjà connecté
+                if (Objects.requireNonNull(guild.getSelfMember().getVoiceState()).inAudioChannel()) {
+                    event.deferReply(false).queue();
+                } else {
+                    joinHelper(event);
+                }
+
+                final long guildId = guild.getIdLong();
+                final Link link = this.client.getOrCreateLink(guildId);
+                final var mngr = this.getOrCreateMusicManager(guildId);
+
+                link.loadItem(sousLeManteau).subscribe(new AudioLoader(event, mngr));
+                break;
+            }
             case "node": {
                 final var link = this.client.getLinkIfCached(guild.getIdLong());
 
@@ -110,34 +128,9 @@ public class JDAListener extends ListenerAdapter {
                 event.getJDA().getDirectAudioController().disconnect(guild);
                 event.reply("Leaving your channel!").queue();
                 break;
-            case "now-playing": {
-                final var link = this.client.getOrCreateLink(guild.getIdLong());
-                final var player = link.getCachedPlayer();
-
-                if (player == null) {
-                    event.reply("Not connected or no player available!").queue();
-                    break;
-                }
-
-                final var track = player.getTrack();
-
-                if (track == null) {
-                    event.reply("Nothing playing currently!").queue();
-                    break;
-                }
-
-                final var trackInfo = track.getInfo();
-
-                event.reply(
-                        "Currently playing: %s%nDuration: %s/%s%nRequester: <@%s>".formatted(
-                                trackInfo.getTitle(),
-                                player.getPosition(),
-                                trackInfo.getLength(),
-                                track.getUserData(MyUserData.class).requester()
-                        )
-                ).queue();
+            case "now-playing":
+                nowPlaying(event, guild);
                 break;
-            }
             case "pause":
                 this.client.getOrCreateLink(guild.getIdLong())
                         .getPlayer()
@@ -203,6 +196,34 @@ public class JDAListener extends ListenerAdapter {
                 event.reply("Unknown command???").queue();
                 break;
         }
+    }
+
+    private void nowPlaying(@NotNull SlashCommandInteractionEvent event, Guild guild) {
+        final var link = this.client.getOrCreateLink(guild.getIdLong());
+        final var player = link.getCachedPlayer();
+
+        if (player == null) {
+            event.reply("Not connected or no player available!").queue();
+            return;
+        }
+
+        final var track = player.getTrack();
+
+        if (track == null) {
+            event.reply("Nothing playing currently!").queue();
+            return;
+        }
+
+        final var trackInfo = track.getInfo();
+
+        event.reply(
+                "Currently playing: %s%nDuration: %s/%s%nRequester: <@%s>".formatted(
+                        trackInfo.getTitle(),
+                        FormatUtils.formatDuration(player.getPosition()),
+                        FormatUtils.formatDuration(trackInfo.getLength()),
+                        track.getUserData(MyUserData.class).requester()
+                )
+        ).queue();
     }
 
     private void play(@NotNull SlashCommandInteractionEvent event, Guild guild) {

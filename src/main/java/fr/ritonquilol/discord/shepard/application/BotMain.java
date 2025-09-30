@@ -67,7 +67,7 @@ public class BotMain {
         List.of(
                 client.addNode(
                         new NodeOptions.Builder()
-                                .setName("link")
+                                .setName("LavalinkNode")
                                 .setServerUri("ws://localhost:2333")
                                 .setPassword("saucisse123.")
                                 .build())
@@ -96,7 +96,7 @@ public class BotMain {
         client.on(StatsEvent.class).subscribe(event -> {
             final LavalinkNode node = event.getNode();
 
-            LOGGER.info(
+            LOGGER.debug(
                     "Node '{}' has stats, current players: {}/{} (link count {})",
                     node.getName(),
                     event.getPlayingPlayers(),
