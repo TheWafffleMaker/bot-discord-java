@@ -1,0 +1,39 @@
+on:
+  push:
+    branches:
+      - '*'
+
+stages:
+  - build
+  - docker
+
+variables:
+  PROJECT_DIR: .
+  IMAGE_NAME: springboot-app:latest
+
+# Job 1 : Build Maven
+build_maven:
+  stage: build
+  image: maven:3.9.1-openjdk-22
+  script:
+    - echo "Building Spring Boot app with Maven..."
+    - mvn -f $PROJECT_DIR/pom.xml clean package
+  artifacts:
+    paths:
+      - target/*.jar   # le jar généré par Maven
+
+# Job 2 : Build Docker
+build_docker:
+  stage: docker
+  image: docker:24.0.5-cli   # image Docker CLI
+  services:
+    - docker:dind           # Docker in Docker pour construire l'image
+  script:
+    - echo "Building Docker image..."
+    - docker build -t $IMAGE_NAME $PROJECT_DIR
+  needs:
+    - build_maven
+  artifacts:
+    paths:
+      - docker-image.tar
+    when: always
