@@ -57,10 +57,10 @@ public class JDAListener extends ListenerAdapter {
                         Commands.slash("pause", "Pause or unpause the player"),
                         Commands.slash("zambla", "L'album \"Sous le manteau\" de Zambla"),
                         Commands.slash("now-playing", "Shows what is currently playing"),
-                        Commands.slash("play", "Play a song")
+                        Commands.slash("play", "Pour faire groover tout le monde")
                                 .addOption(
                                         OptionType.STRING,
-                                        "identifier",
+                                        "query",
                                         "The identifier of the song you want to play",
                                         true
                                 ),
