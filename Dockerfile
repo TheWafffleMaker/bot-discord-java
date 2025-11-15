@@ -7,13 +7,13 @@ COPY pom.xml .
 COPY src ./src
 
 # Construire l'application
-RUN mvn clean package -DskipTests
+RUN mvn clean package -DskipTests \
+# Créer un utilisateur non-root pour la sécurité
+&& groupadd -r appuser && useradd -r -g appuser appuser
 
 # Image finale avec OpenJDK 22
 FROM eclipse-temurin:22
 
-# Créer un utilisateur non-root pour la sécurité
-RUN groupadd -r appuser && useradd -r -g appuser appuser
 
 # Installer wget pour télécharger Lavalink
 RUN apt-get update && apt-get install -y wget && rm -rf /var/lib/apt/lists/*
@@ -23,10 +23,10 @@ WORKDIR /app
 RUN mkdir -p /app/lavalink /app/logs /app/plugins
 
 # Télécharger Lavalink
-RUN wget -O /app/lavalink/Lavalink.jar https://github.com/lavalink-devs/Lavalink/releases/download/4.0.8/Lavalink.jar
+ADD https://github.com/lavalink-devs/Lavalink/releases/download/4.1.1/Lavalink.jar /app/lavalink/Lavalink.jar
 
-# Copier le plugin YouTube déjà présent
-COPY plugins/youtube-plugin-1.13.4.jar /app/plugins/
+# Télécharger le plugin YouTube
+ADD https://maven.lavalink.dev/releases/dev/lavalink/youtube/youtube-plugin/1.15.0/youtube-plugin-1.15.0.jar /app/plugins/youtube-plugin.jar
 
 # Copier l'application construite
 COPY --from=builder /app/target/shepard-1.1.0-SNAPSHOT.jar /app/shepard.jar
