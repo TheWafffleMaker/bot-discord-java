@@ -21,15 +21,15 @@ import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class JDAListener extends ListenerAdapter {
 
     private static final Logger LOG = LoggerFactory.getLogger(JDAListener.class);
 
-    public final Map<Long, GuildMusicManager> musicManagers = new HashMap<>();
+    public final Map<Long, GuildMusicManager> musicManagers = new ConcurrentHashMap<>();
     private final LavalinkClient client;
 
     public JDAListener(LavalinkClient client) {
@@ -55,6 +55,7 @@ public class JDAListener extends ListenerAdapter {
                         Commands.slash("leave", "Leaves the vc"),
                         Commands.slash("stop", "Stops the current track"),
                         Commands.slash("pause", "Pause or unpause the player"),
+                        Commands.slash("zambla", "L'album \"Sous le manteau\" de Zambla"),
                         Commands.slash("now-playing", "Shows what is currently playing"),
                         Commands.slash("play", "Play a song")
                                 .addOption(
@@ -86,6 +87,8 @@ public class JDAListener extends ListenerAdapter {
         if (guild == null) {
             return;
         }
+
+        LOG.info("Received command: {} in guild: {}", event.getFullCommandName(), guild.getName());
 
         switch (event.getFullCommandName()) {
             case "zambla": {
@@ -245,9 +248,7 @@ public class JDAListener extends ListenerAdapter {
     }
 
     private GuildMusicManager getOrCreateMusicManager(long guildId) {
-        synchronized (this) {
-            return this.musicManagers.computeIfAbsent(guildId, id -> new GuildMusicManager(id, this.client));
-        }
+        return this.musicManagers.computeIfAbsent(guildId, id -> new GuildMusicManager(id, this.client));
     }
 
     // Makes sure that the bot is in a voice channel!

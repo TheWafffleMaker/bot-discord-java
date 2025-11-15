@@ -1,16 +1,12 @@
 package fr.ritonquilol.discord.shepard.application;
 
-import com.sedmelluq.discord.lavaplayer.player.AudioPlayerManager;
-import com.sedmelluq.discord.lavaplayer.player.DefaultAudioPlayerManager;
-import com.sedmelluq.discord.lavaplayer.source.AudioSourceManagers;
 import dev.arbjerg.lavalink.client.Helpers;
 import dev.arbjerg.lavalink.client.LavalinkClient;
 import dev.arbjerg.lavalink.client.LavalinkNode;
 import dev.arbjerg.lavalink.client.NodeOptions;
 import dev.arbjerg.lavalink.client.event.*;
 import dev.arbjerg.lavalink.libraries.jda.JDAVoiceUpdateListener;
-import fr.ritonquilol.discord.shepard.command.ShepardCommands;
-import fr.ritonquilol.discord.shepard.helper.ConfigurationHepler;
+import fr.ritonquilol.discord.shepard.helper.ConfigurationHelper;
 import fr.ritonquilol.discord.shepard.listener.JDAListener;
 import fr.ritonquilol.discord.shepard.listener.ShepardEventsListener;
 import jakarta.annotation.PostConstruct;
@@ -28,13 +24,12 @@ import java.util.Optional;
 public class BotMain {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(BotMain.class);
-    private final ConfigurationHepler configurationHelper;
+    private final ConfigurationHelper configurationHelper;
     private final ShepardEventsListener shepardEventsListener;
     private JDAListener shepardListener;
-    private final AudioPlayerManager playerManager = new DefaultAudioPlayerManager();
     private JDA api;
 
-    public BotMain(ConfigurationHepler configurationHelper, ShepardEventsListener shepardEventsListener) {
+    public BotMain(ConfigurationHelper configurationHelper, ShepardEventsListener shepardEventsListener) {
         this.configurationHelper = configurationHelper;
         this.shepardEventsListener = shepardEventsListener;
     }
@@ -42,8 +37,6 @@ public class BotMain {
     @PostConstruct
     public void init() {
         LOGGER.info("------------ Starting {} ------------", configurationHelper.getBotName());
-        // Setting up Lavaplayer
-        AudioSourceManagers.registerRemoteSources(playerManager);
 
         LavalinkClient lavalinkClient = new LavalinkClient(Helpers.getUserIdFromToken(configurationHelper.getToken()));
         registerLavalinkNodes(lavalinkClient);
@@ -57,9 +50,6 @@ public class BotMain {
                 .addEventListeners(shepardEventsListener)
                 .enableIntents(GatewayIntent.MESSAGE_CONTENT, GatewayIntent.GUILD_MESSAGES, GatewayIntent.GUILD_VOICE_STATES)
                 .build();
-
-        // Loading commands
-        api.upsertCommand(ShepardCommands.ZOUI_COMMAND).complete();
 
     }
 
@@ -118,10 +108,6 @@ public class BotMain {
         );
 
         client.on(EmittedEvent.class).subscribe(event -> {
-            if (event instanceof TrackStartEvent) {
-                LOGGER.info("Is a track start event!");
-            }
-
             final var node = event.getNode();
 
             LOGGER.info(
@@ -132,3 +118,4 @@ public class BotMain {
         });
     }
 }
+

@@ -2,6 +2,13 @@ server:
   port: 2333
   address: 0.0.0.0
 
+spring:
+  cloud:
+    config:
+      enabled: false
+  config:
+    import: "optional:configserver:"
+
 lavalink:
   plugins:
     - dependency: "dev.lavalink.youtube:youtube-plugin:1.16.0"

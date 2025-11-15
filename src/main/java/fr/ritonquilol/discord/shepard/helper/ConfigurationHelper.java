@@ -8,7 +8,7 @@ import org.springframework.context.annotation.PropertySource;
 @Configuration
 @PropertySource("classpath:shepard.properties")
 @Data
-public class ConfigurationHepler {
+public class ConfigurationHelper {
 
     @Value("${bot.token}")
     private String token;

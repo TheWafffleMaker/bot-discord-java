@@ -12,19 +12,12 @@
         <maven.compiler.source>22</maven.compiler.source>
         <maven.compiler.target>22</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <spring.version>6.2.11</spring.version>
-        <spring-boot.version>3.4.5</spring-boot.version>
+        <spring-boot.version>3.5.7</spring-boot.version>
         <lombok.version>1.18.34</lombok.version>
         <logback.version>1.5.19</logback.version>
-        <lavaplayer.version>2.2.2</lavaplayer.version>
-        <commons-lang3.version>3.18.0</commons-lang3.version>
     </properties>
 
     <repositories>
-        <repository>
-            <id>jitpack</id>
-            <url>https://jitpack.io</url>
-        </repository>
         <repository>
             <id>ll-releases</id>
             <name>Lavalink Releases</name>
@@ -40,30 +33,17 @@
             <version>5.0.1</version>
         </dependency>
 
-        <!-- Lockback -->
+        <!-- Logback pour la journalisation -->
         <dependency>
             <groupId>ch.qos.logback</groupId>
             <artifactId>logback-classic</artifactId>
             <version>${logback.version}</version>
         </dependency>
 
-        <!-- Spring -->
-
+        <!-- Spring Boot (uniquement le starter de base pour DI et configuration) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter</artifactId>
-            <version>${spring-boot.version}</version>
-        </dependency>
-
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-actuator</artifactId>
-            <version>${spring-boot.version}</version>
-        </dependency>
-
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
             <version>${spring-boot.version}</version>
         </dependency>
 
@@ -82,25 +62,12 @@
             <scope>provided</scope>
         </dependency>
 
-        <!-- Lavaplayer -->
-        <dependency>
-            <groupId>dev.arbjerg</groupId>
-            <artifactId>lavaplayer</artifactId>
-            <version>${lavaplayer.version}</version>
-        </dependency>
-
+        <!-- Lavalink client (gère la musique via un serveur Lavalink externe) -->
         <dependency>
             <groupId>dev.arbjerg</groupId>
             <artifactId>lavalink-client</artifactId>
             <version>3.1.0</version>
         </dependency>
-        <!-- Apache -->
-        <dependency>
-            <groupId>org.apache.commons</groupId>
-            <artifactId>commons-lang3</artifactId>
-            <version>${commons-lang3.version}</version>
-        </dependency>
-
     </dependencies>
 
     <build>
@@ -123,3 +90,4 @@
         </plugins>
     </build>
 </project>
+

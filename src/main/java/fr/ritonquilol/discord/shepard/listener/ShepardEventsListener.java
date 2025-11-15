@@ -1,6 +1,6 @@
 package fr.ritonquilol.discord.shepard.listener;
 
-import fr.ritonquilol.discord.shepard.helper.ConfigurationHepler;
+import fr.ritonquilol.discord.shepard.helper.ConfigurationHelper;
 import net.dv8tion.jda.api.events.GenericEvent;
 import net.dv8tion.jda.api.events.session.ReadyEvent;
 import net.dv8tion.jda.api.hooks.EventListener;
@@ -12,10 +12,10 @@ import org.springframework.stereotype.Component;
 @Component
 public class ShepardEventsListener implements EventListener {
 
-    private final ConfigurationHepler configurationHelper;
+    private final ConfigurationHelper configurationHelper;
     private static final Logger LOGGER = LoggerFactory.getLogger(ShepardEventsListener.class);
 
-    public ShepardEventsListener(ConfigurationHepler configurationHelper) {
+    public ShepardEventsListener(ConfigurationHelper configurationHelper) {
         this.configurationHelper = configurationHelper;
     }
 
