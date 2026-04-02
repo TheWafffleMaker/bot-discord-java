@@ -11,23 +11,29 @@ import java.util.List;
 public class AudioLoader extends AbstractAudioLoadResultHandler {
     private final SlashCommandInteractionEvent event;
     private final GuildMusicManager mngr;
+    private final String fileName;
 
     public AudioLoader(SlashCommandInteractionEvent event, GuildMusicManager mngr) {
+        this(event, mngr, null);
+    }
+
+    public AudioLoader(SlashCommandInteractionEvent event, GuildMusicManager mngr, String fileName) {
         this.event = event;
         this.mngr = mngr;
+        this.fileName = fileName;
     }
 
     @Override
     public void ontrackLoaded(@NotNull TrackLoaded result) {
         final Track track = result.getTrack();
 
-        var userData = new MyUserData(event.getUser().getIdLong());
+        var userData = new MyUserData(event.getUser().getIdLong(), fileName);
 
         track.setUserData(userData);
 
         this.mngr.scheduler.enqueue(track);
 
-        final var trackTitle = track.getInfo().getTitle();
+        final var trackTitle = userData.getDisplayTitle(track.getInfo().getTitle());
 
         event.getHook().sendMessage("Added to queue: " + trackTitle + "\nRequested by: <@" + userData.requester() + '>').queue();
     }
@@ -49,7 +55,7 @@ public class AudioLoader extends AbstractAudioLoadResultHandler {
             return;
         }
 
-        final Track firstTrack = tracks.getFirst();
+        final Track firstTrack = tracks.get(0);
 
         event.getHook().sendMessage("Adding to queue: " + firstTrack.getInfo().getTitle()).queue();
 

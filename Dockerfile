@@ -22,10 +22,10 @@ WORKDIR /app
 RUN mkdir -p /app/lavalink /app/logs /app/plugins
 
 # Télécharger Lavalink
-ADD https://github.com/lavalink-devs/Lavalink/releases/download/4.1.1/Lavalink.jar /app/lavalink/Lavalink.jar
+ADD https://github.com/lavalink-devs/Lavalink/releases/download/4.2.2/Lavalink.jar /app/lavalink/Lavalink.jar
 
 # Télécharger le plugin YouTube
-ADD https://maven.lavalink.dev/releases/dev/lavalink/youtube/youtube-plugin/1.16.0/youtube-plugin-1.16.0.jar /app/plugins/youtube-plugin.jar
+ADD https://maven.lavalink.dev/releases/dev/lavalink/youtube/youtube-plugin/1.18.0/youtube-plugin-1.18.0.jar /app/plugins/youtube-plugin.jar
 
 # Copier l'application construite
 COPY --from=builder /app/target/shepard-1.1.0-SNAPSHOT.jar /app/shepard.jar

@@ -38,7 +38,7 @@ public class JDAListener extends ListenerAdapter {
 
     @Override
     public void onReady(@NotNull ReadyEvent event) {
-        LOG.info("{} is ready!", event.getJDA().getSelfUser().getAsTag());
+        LOG.info("{} is ready!", event.getJDA().getSelfUser().getName());
 
         event.getJDA().updateCommands()
                 .addCommands(
@@ -128,7 +128,7 @@ public class JDAListener extends ListenerAdapter {
                 this.getOrCreateMusicManager(event.getGuild().getIdLong()).stop();
                 break;
             case "leave":
-                event.getJDA().getDirectAudioController().disconnect(guild);
+                guild.getAudioManager().closeAudioConnection();
                 event.reply("Leaving your channel!").queue();
                 break;
             case "now-playing":
@@ -187,11 +187,12 @@ public class JDAListener extends ListenerAdapter {
                 }
 
                 final var file = Objects.requireNonNull(event.getOption("file")).getAsAttachment();
+                final String fileName = file.getFileName();
                 final long guildId = guild.getIdLong();
                 final Link link = this.client.getOrCreateLink(guildId);
                 final var mngr = this.getOrCreateMusicManager(guildId);
 
-                link.loadItem(file.getUrl()).subscribe(new AudioLoader(event, mngr));
+                link.loadItem(file.getUrl()).subscribe(new AudioLoader(event, mngr, fileName));
 
                 break;
             }
@@ -258,7 +259,8 @@ public class JDAListener extends ListenerAdapter {
             final GuildVoiceState memberVoiceState = member.getVoiceState();
 
             if (memberVoiceState != null && memberVoiceState.inAudioChannel()) {
-                event.getJDA().getDirectAudioController().connect(memberVoiceState.getChannel());
+                event.getJDA().getGuildById(member.getGuild().getIdLong())
+                        .getAudioManager().openAudioConnection(memberVoiceState.getChannel());
             }
 
             this.getOrCreateMusicManager(member.getGuild().getIdLong());

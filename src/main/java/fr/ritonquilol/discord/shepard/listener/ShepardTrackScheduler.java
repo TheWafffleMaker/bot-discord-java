@@ -4,6 +4,7 @@ import dev.arbjerg.lavalink.client.event.TrackEndEvent;
 import dev.arbjerg.lavalink.client.player.Track;
 import dev.arbjerg.lavalink.protocol.v4.Message;
 import fr.ritonquilol.discord.shepard.manager.GuildMusicManager;
+import fr.ritonquilol.discord.shepard.service.MyUserData;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.entities.Guild;
@@ -42,8 +43,11 @@ public class ShepardTrackScheduler {
     }
 
     public void onTrackStart(Track track) {
-        // Your homework: Send a message to the channel somehow, have fun!
-        log.info("Track started: {}", track.getInfo().getTitle());
+        var userData = track.getUserData(MyUserData.class);
+        String title = (userData != null)
+                ? userData.getDisplayTitle(track.getInfo().getTitle())
+                : track.getInfo().getTitle();
+        log.info("Track started: {}", title);
     }
 
     public void onTrackEnd(JDA api, TrackEndEvent event, Message.EmittedEvent.TrackEndEvent.AudioTrackEndReason endReason) {
